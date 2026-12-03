@@ -1,70 +1,49 @@
-import {
-    auth,
-    db,
-    signInWithEmailAndPassword,
-    doc,
-    getDoc,
-    signOut
-} from "./firebase.js";
-const loginForm = document.getElementById("loginForm");
-console.log("Login JS loaded successfully");
+const adminEmail = "admin@campusconnect.com";
+
+const emailInput = document.getElementById("loginEmail");
+const roleInput = document.getElementById("loginRole");
 const loginMessage = document.getElementById("loginMessage");
 
-loginForm.addEventListener("submit", async function(event) {
-    console.log("Login button clicked");
+document.getElementById("loginForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const email = emailInput.value.trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
+    const role = roleInput.value;
 
-    const selectedRole = document.querySelector(
-        'input[name="loginRole"]:checked'
-    );
-
-    if (!selectedRole) {
-        showMessage("Please select your role.", "login-error");
-        return;
-    }
-
-    const role = selectedRole.value;
-
-    try {
-        showMessage("Signing in...", "");
-
-        const result = await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-        const user = result.user;
-
-        const userDoc = await getDoc(doc(db, "users", user.uid));
-
-        if (!userDoc.exists() || userDoc.data().role !== role) {
-            await signOut(auth);
-                showMessage("Account role does not match.", "login-error");
+    if (role === "admin") {
+        if (email !== adminEmail) {
+            loginMessage.textContent = "Enter the administrator email address.";
+            loginMessage.className = "login-error";
             return;
         }
 
-        localStorage.setItem("currentUserRole", role);
-
-        if (role === "admin") {
-            window.location.href = "admin.html";
-        } else {
-            localStorage.setItem("currentStudentEmail", user.email);
-            window.location.href = "student-dashboard.html";
+        if (password !== "Admin123") {
+            loginMessage.textContent = "The admin password is incorrect.";
+            loginMessage.className = "login-error";
+            return;
         }
 
-    } catch (error) {
-        showMessage(
-            "Login failed. Check your email and password.",
-            "login-error"
-        );
+        localStorage.setItem("currentUserRole", "admin");
+        window.location.href = "admin.html";
+        return;
     }
-});
 
-function showMessage(message, className) {
-    loginMessage.textContent = message;
-    loginMessage.className = className;
-}
+    if (email === adminEmail) {
+        loginMessage.textContent = "Select Admin to sign in with the administrator account.";
+        loginMessage.className = "login-error";
+        return;
+    }
+
+    localStorage.setItem("currentStudentEmail", email);
+    localStorage.setItem("currentUserRole", "student");
+    const loginParams = new URLSearchParams(window.location.search);
+    const dashboardUrl = new URL("student-dashboard.html", window.location.href);
+    ["event", "register"].forEach(parameter => {
+        const value = loginParams.get(parameter);
+        if (value) {
+            dashboardUrl.searchParams.set(parameter, value);
+        }
+    });
+    window.location.href = dashboardUrl.href;
+});

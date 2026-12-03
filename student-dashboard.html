@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard - CampusConnect</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -50,7 +50,13 @@
             <h2>Event Registration</h2>
             <p class="selected-event">Registering for <strong id="dashboardSelectedEvent"></strong></p>
             <form id="dashboardRegistrationForm" class="event-registration-form">
-                <input type="hidden" id="dashboardEvent">
+                <label for="dashboardEvent">Event</label>
+                <select id="dashboardEvent" required>
+                    <option value="">Select event</option>
+                    <option>Technical Symposium</option>
+                    <option>Cultural Fest</option>
+                    <option>Sports Day</option>
+                </select>
 
                 <label for="dashboardName">Full name</label>
                 <input type="text" id="dashboardName" placeholder="Enter your name" required>
@@ -112,6 +118,6 @@
         <br><br>
         <button onclick="studentLogout()">Logout</button>
     </main>
-<script src="student-dashboard.js"></script>
+<script src="js/student-dashboard.js"></script>
 </body>
 </html>

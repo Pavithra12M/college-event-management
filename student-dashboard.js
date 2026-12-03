@@ -1,6 +1,6 @@
 const studentEmail = localStorage.getItem("currentStudentEmail");
 if (!studentEmail) {
-    window.location.href = "login.html";
+    window.location.href = "login.html" + window.location.search;
 }
 
 const myRegistration = document.getElementById("myRegistration");
@@ -46,18 +46,34 @@ displayStudentRegistrations();
 const dashboardRegister = document.getElementById("dashboardRegister");
 const dashboardForm = document.getElementById("dashboardRegistrationForm");
 const dashboardEmail = document.getElementById("dashboardEmail");
-dashboardEmail.value = studentEmail || "";
+dashboardEmail.value = studentEmail;
+const dashboardEvent = document.getElementById("dashboardEvent");
+
+dashboardEvent.addEventListener("change", function() {
+    document.getElementById("dashboardSelectedEvent").textContent = this.value;
+});
 
 document.querySelectorAll(".event-register-button").forEach(button => {
     button.addEventListener("click", function() {
         const eventName = this.dataset.event;
-        document.getElementById("dashboardEvent").value = eventName;
+        dashboardEvent.value = eventName;
         document.getElementById("dashboardSelectedEvent").textContent = eventName;
         document.getElementById("dashboardRegistrationMessage").textContent = "";
         dashboardRegister.hidden = false;
         dashboardRegister.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 });
+
+const requestedEvent = new URLSearchParams(window.location.search).get("event");
+const requestedEventButton = Array.from(
+    document.querySelectorAll(".event-register-button")
+).find(button => button.dataset.event === requestedEvent);
+if (requestedEventButton) {
+    requestedEventButton.click();
+} else if (new URLSearchParams(window.location.search).get("register") === "1") {
+    dashboardRegister.hidden = false;
+    dashboardRegister.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 dashboardForm.addEventListener("submit", function(event) {
     event.preventDefault();
@@ -98,12 +114,11 @@ dashboardForm.addEventListener("submit", function(event) {
     const currentEvent = selectedEvent;
     this.reset();
     dashboardEmail.value = studentEmail;
-    document.getElementById("dashboardEvent").value = currentEvent;
+    dashboardEvent.value = currentEvent;
     displayStudentRegistrations();
 });
 
-window.studentLogout = function() {
+function studentLogout() {
     localStorage.removeItem("currentStudentEmail");
-    localStorage.removeItem("currentUserRole");
     window.location.href = "login.html";
-};
+}
